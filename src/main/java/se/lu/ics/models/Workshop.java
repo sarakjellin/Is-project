@@ -31,10 +31,6 @@ public class Workshop {
         return serviceRecords;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public void setAddress(String address) {
         this.address = address;
     }
@@ -45,6 +41,27 @@ public class Workshop {
 
     public void addServiceRecord(ServiceRecord newServiceRecord){
         serviceRecords.add(newServiceRecord);
+    }
+
+    public void removeServiceRecord(ServiceRecord record) {
+        serviceRecords.remove(record);
+    }
+
+    public int getServiceRecordsCount() {
+        return serviceRecords.size();
+    }
+
+    public double getTotalExpenditure() {
+        double total = 0;
+        for (ServiceRecord sr : serviceRecords) {
+            total += sr.getCost();
+        }
+        return total;
+    }
+
+    @Override
+    public String toString() {
+        return name;
     }
     
 }

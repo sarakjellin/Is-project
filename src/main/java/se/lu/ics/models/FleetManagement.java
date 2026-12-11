@@ -1,4 +1,5 @@
 package se.lu.ics.models;
+import java.time.LocalDate;
 import java.util.HashMap;
 
 public class FleetManagement {
@@ -17,12 +18,12 @@ public class FleetManagement {
     }
 
     public void addVehicle(Vehicle vehicle) {
-        if (vehicle != null && 
-            vehicle.getRegistrationNumber() != null && 
-            !this.vehicles.containsKey(vehicle.getRegistrationNumber()) &&
-            this.vehicleTypes.containsKey(vehicle.getVehicleType().getName())){
-                this.vehicles.put(vehicle.getRegistrationNumber(), vehicle);
-                this.vehicleTypes.get(vehicle.getVehicleType().getName()).addVehicle(vehicle);
+        if (vehicle != null && vehicle.getRegistrationNumber() != null
+                && vehicle.getVehicleType() != null
+                && !vehicles.containsKey(vehicle.getRegistrationNumber())
+                && vehicleTypes.get(vehicle.getVehicleType().getName()) == vehicle.getVehicleType()) {
+            vehicles.put(vehicle.getRegistrationNumber(), vehicle);
+            vehicle.getVehicleType().addVehicle(vehicle);
         }
     }
 
@@ -36,13 +37,23 @@ public class FleetManagement {
     public void removeVehicle(String registrationNumber) {
         Vehicle vehicle = this.findVehicle(registrationNumber);
         if (vehicle != null && vehicle.getServiceHistory().isEmpty()) {
-            this.vehicles.remove(registrationNumber);
+            vehicle.getVehicleType().removeVehicle(vehicle);
+            vehicles.remove(registrationNumber);
+        }
+    }
+
+    public void changeVehicleType(Vehicle vehicle, VehicleType newType) {
+        if (vehicle != null && newType != null && vehicle.getVehicleType() != newType
+                && vehicleTypes.get(newType.getName()) == newType) {
+            vehicle.getVehicleType().removeVehicle(vehicle);
+            vehicle.setVehicleType(newType);
+            newType.addVehicle(vehicle);
         }
     }
 
     public void addWorkshop(Workshop workshop) {
-        if (workshop != null && workshop.getName() != null) {
-            this.workshops.put(workshop.getName(), workshop);
+        if (workshop != null && workshop.getName() != null && !workshops.containsKey(workshop.getName())) {
+            workshops.put(workshop.getName(), workshop);
         }
     }
 
@@ -65,8 +76,8 @@ public class FleetManagement {
     }
 
     public void addVehicleType(VehicleType vehicleType) {
-        if (vehicleType != null && vehicleType.getName() != null) {
-            this.vehicleTypes.put(vehicleType.getName(), vehicleType);
+        if (vehicleType != null && vehicleType.getName() != null && !vehicleTypes.containsKey(vehicleType.getName())) {
+            vehicleTypes.put(vehicleType.getName(), vehicleType);
         }
     }
 
@@ -87,6 +98,54 @@ public class FleetManagement {
 
     public HashMap<String, VehicleType> getVehicleTypes() {
         return this.vehicleTypes;
+    }
+
+        public ServiceRecord registerServiceRecord(Vehicle vehicle, Workshop workshop, LocalDate date, String workPerformed, double cost, double mileageAtService) {
+        if (vehicle == null || workshop == null || date == null || workPerformed == null
+                || !Double.isFinite(cost) || !Double.isFinite(mileageAtService)
+                || cost < 0 || mileageAtService < 0) {
+            return null;
+        }
+        if (vehicles.get(vehicle.getRegistrationNumber()) != vehicle || workshops.get(workshop.getName()) != workshop) {
+            return null;
+        }
+        ServiceRecord record = new ServiceRecord(vehicle, workshop, date, workPerformed, cost, mileageAtService);
+        vehicle.addServiceRecord(record);
+        workshop.addServiceRecord(record);
+        if (mileageAtService > vehicle.getCurrentMileage()) {
+            vehicle.setCurrentMileage(mileageAtService);
+        }
+        return record;
+    }
+
+    public void removeServiceRecord(ServiceRecord record) {
+        if (record == null) return;
+        if (record.getVehicle() != null) {
+            record.getVehicle().removeServiceRecord(record);
+        }
+        if (record.getWorkshop() != null) {
+            record.getWorkshop().removeServiceRecord(record);
+        }
+    }
+
+    public void changeServiceWorkshop(ServiceRecord record, Workshop newWorkshop) {
+        if (record != null && newWorkshop != null
+                && record.getWorkshop() != newWorkshop) {
+
+            record.getWorkshop().removeServiceRecord(record);
+            record.setWorkshop(newWorkshop);
+            newWorkshop.addServiceRecord(record);
+        }
+    }
+
+    public void changeServiceVehicle(ServiceRecord record, Vehicle newVehicle) {
+        if (record != null && newVehicle != null
+                && record.getVehicle() != newVehicle) {
+
+            record.getVehicle().removeServiceRecord(record);
+            record.setVehicle(newVehicle);
+            newVehicle.addServiceRecord(record);
+        }
     }
 
 }

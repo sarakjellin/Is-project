@@ -33,10 +33,6 @@ public class VehicleType {
         return vehicles;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public void setDescription(String description) {
         this.description = description;
     }
@@ -49,6 +45,29 @@ public class VehicleType {
 
     public void addVehicle(Vehicle newVehicle){
         vehicles.put(newVehicle.getRegistrationNumber(), newVehicle);
+    }
+
+    public void removeVehicle(Vehicle vehicle) {
+        vehicles.remove(vehicle.getRegistrationNumber());
+    }
+
+    public int getTotalVehicles() {
+        return vehicles.size();
+    }
+
+    public int getAvailableVehiclesCount() {
+        int count = 0;
+        for (Vehicle v : vehicles.values()) {
+            if (v.getStatus() == VehicleStatus.AVAILABLE) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    @Override
+    public String toString() {
+        return name;
     }
 
     

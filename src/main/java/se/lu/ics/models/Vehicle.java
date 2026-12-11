@@ -1,5 +1,6 @@
 package se.lu.ics.models;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class Vehicle {
@@ -62,18 +63,46 @@ public class Vehicle {
         this.vehicleType = vehicleType;
     }
 
-    public void addServiceRecord(ServiceRecord newServiceRecord){
-        serviceHistory.add(newServiceRecord);
-    }
-
     public void setStatus(VehicleStatus status){
         this.status = status;
     }
 
-    public void addMileage(double addMilage){
-        if(addMilage >= 0){
-            currentMileage += addMilage;
+    public void setCurrentMileage(double newCurrentMilage){
+        if(newCurrentMilage >= 0 && newCurrentMilage >= currentMileage){
+            currentMileage = newCurrentMilage;
         }
     }
+
+    public void addServiceRecord(ServiceRecord newServiceRecord){
+        serviceHistory.add(newServiceRecord);
+    }
+
+    public void removeServiceRecord(ServiceRecord record){
+        serviceHistory.remove(record);
+    }
+
+    public double getTotalServiceCost() {
+        double total = 0;
+        for (ServiceRecord sr : serviceHistory) {
+            total += sr.getCost();
+        }
+        return total;
+    }
+
+    public LocalDate getLatestServiceDate() {
+        LocalDate latest = null;
+        for (ServiceRecord sr : serviceHistory) {
+            if (latest == null || sr.getServiceDate().isAfter(latest)) {
+                latest = sr.getServiceDate();
+            }
+        }
+        return latest;
+    }
+
+    @Override
+    public String toString() {
+        return registrationNumber;
+    }
+
 }
 
